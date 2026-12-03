@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+#if UNITY_6000_5_OR_NEWER
+using UnityEngine.Assemblies;
+#endif
 
 namespace LuckiusDev.Utils
 {
@@ -65,7 +68,11 @@ namespace LuckiusDev.Utils
         /// <returns>List of Types implementing the provided interface type.</returns>
         public static List<Type> GetTypes(Type interfaceType)
         {
-            IReadOnlyList<Assembly> assemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#if UNITY_6000_5_OR_NEWER
+            IReadOnlyList<Assembly> assemblies = CurrentAssemblies.GetLoadedAssemblies();
+#else
+            IReadOnlyList<Assembly> assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#endif
 
             Dictionary<AssemblyType, Type[]> assemblyTypes = new Dictionary<AssemblyType, Type[]>();
             List<Type> types = new List<Type>();
