@@ -14,8 +14,8 @@ namespace LuckiusDev.Utils
 
         public float Progress => Time / initialTime;
 
-        public event Action onTimerStart = delegate { };
-        public event Action onTimerStop = delegate { };
+        public event Action Started = delegate { };
+        public event Action Stopped = delegate { };
 
         protected Timer(float value)
         {
@@ -23,13 +23,13 @@ namespace LuckiusDev.Utils
             IsRunning = false;
         }
 
-        public void Start()
+        public void Start(float overrideTime = -1F)
         {
-            Time = initialTime;
+            Time = overrideTime > 0F ? overrideTime : initialTime;
             if (!IsRunning)
             {
                 IsRunning = true;
-                onTimerStart.Invoke();
+                Started.Invoke();
             }
         }
 
@@ -38,7 +38,7 @@ namespace LuckiusDev.Utils
             if (IsRunning)
             {
                 IsRunning = false;
-                onTimerStop.Invoke();
+                Stopped.Invoke();
             }
         }
 
@@ -50,6 +50,8 @@ namespace LuckiusDev.Utils
 
     public class CountdownTimer : Timer
     {
+        public event Action Completed = delegate { };
+
         public CountdownTimer(float value) : base(value) { }
 
         public override void Tick(float deltaTime)
@@ -61,19 +63,12 @@ namespace LuckiusDev.Utils
 
             if (IsRunning && Time <= 0)
             {
-                Stop();
+                IsRunning = false;
+                Completed?.Invoke();
             }
         }
 
         public bool IsFinished => Time <= 0;
-
-        public void Reset() => Time = initialTime;
-
-        public void Reset(float newTime)
-        {
-            initialTime = newTime;
-            Reset();
-        }
     }
 
     public class StopwatchTimer : Timer
@@ -89,6 +84,5 @@ namespace LuckiusDev.Utils
         }
 
         public float GetTime() => Time;
-        public void Reset() => Time = 0;
     }
 }
